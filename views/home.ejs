@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Stripe Payment Demo</title>
+</head>
+<body>
+  <h3>Welcome to Payment Gateway</h3>
+  <button id="checkout">Pay ₹2500</button>
+  
+  <script src="https://js.stripe.com/v3/"></script>
+  <script>
+    const stripe = Stripe("<%= key %>");
+    
+    document.getElementById("checkout").addEventListener("click", async () => {
+      try {
+        const res = await fetch("/payment", { 
+          method: "POST",
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            product: "Demo Product",
+            amount: 2500
+          })
+        });
+        
+        if (!res.ok) {
+          throw new Error('Network response was not ok');
+        }
+        
+        const session = await res.json();
+        
+        // Redirect to Checkout
+        const result = await stripe.redirectToCheckout({ 
+          sessionId: session.id 
+        });
+        
+        if (result.error) {
+          console.error(result.error.message);
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        alert('Payment failed. Please try again.');
+      }
+    });
+  </script>
+</body>
+</html>
